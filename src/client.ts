@@ -115,8 +115,11 @@ class BrandsResource {
     return this.client.request<types.Brand>('PATCH', `/brands/${brandId}`, update, options);
   }
 
-  public async delete(brandId: string, options?: RequestOptions): Promise<{ status: string }> {
-    return this.client.request<{ status: string }>('DELETE', `/brands/${brandId}`, undefined, options);
+  /** Permanently delete a brand you own and free its plan slot. `{ dryRun: true }` only reports what would go. */
+  public async delete(brandId: string, options?: RequestOptions & { dryRun?: boolean }): Promise<{ status: string; [key: string]: any }> {
+    const { dryRun, ...rest } = options || {};
+    const query = dryRun ? '?dry_run=true' : '';
+    return this.client.request<{ status: string }>('DELETE', `/brands/${brandId}${query}`, undefined, rest);
   }
 
   public async getSettings(brandId: string, options?: RequestOptions): Promise<types.Brand> {
